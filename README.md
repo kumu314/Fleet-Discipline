@@ -1,8 +1,38 @@
-# Fleet-Discipline
+<div align="center">
+  <img src="docs/assets/logo.svg" width="140" alt="Fleet-Discipline logo">
 
-A pack of agent discipline and verification skills, distilled from months of real multi-agent production use — every rule in here traces back to an incident that actually happened (a false success, a stale claim, a criterion that could never fail, a demo that looked alive).
+  <h1>Fleet-Discipline</h1>
 
-It is a skill pack, not a framework: each folder is an independent `SKILL.md` you can adopt one at a time, with no runtime, no config, and no dependencies between them.
+  <p><strong>Agent discipline &amp; verification skills, distilled from real multi-agent production.</strong><br>
+  <em>Every rule in here traces to an incident that actually happened.</em></p>
+
+  <p>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"></a>
+    <img src="https://img.shields.io/badge/skills-10-8ab4f8.svg" alt="10 skills">
+    <img src="https://img.shields.io/badge/dependencies-zero-success.svg" alt="zero dependencies">
+    <img src="https://img.shields.io/badge/format-SKILL.md-lightgrey.svg" alt="SKILL.md convention">
+  </p>
+
+  <p>
+    <a href="#whats-inside">What's inside</a> ·
+    <a href="#usage">Usage</a> ·
+    <a href="#design-principles">Principles</a> ·
+    <a href="#the-family">Family</a> ·
+    <a href="./README.zh-CN.md">中文说明</a>
+  </p>
+</div>
+
+## Why
+
+One agent → you review everything it does, and review works. **A fleet of agents in parallel → review becomes the bottleneck**, and the same failure modes keep coming back:
+
+- the agent **says** done — exit 0, nothing happened
+- conclusions issued without their snapshot ("it's on main" — as of when?)
+- criteria that can never go red (a gate that proves itself)
+- the demo that looked alive
+- percentages without denominators
+
+Each skill in this pack is the **field-tested counter to one of these** — written after the incident, kept only because it fired in practice. Measured readings and verdicts are preserved verbatim; nothing here is aspirational.
 
 ## What's inside
 
@@ -21,9 +51,18 @@ It is a skill pack, not a framework: each folder is an independent `SKILL.md` yo
 
 ## Usage
 
-Copy any `skills/<name>/` folder into your agent's skills directory — Claude Code (`~/.claude/skills/`), zcode (`~/.zcode/skills/`), or any environment honoring the `SKILL.md` convention. Each folder is self-contained: 9 of 10 are a single `SKILL.md`; `status-claim-staleness` additionally ships one probe script its body references (`scripts/staleness_probe.sh`, requires `gh` authenticated).
+Copy any `skills/<name>/` folder into your agent's skills directory:
 
-Examples in these skills have been generalized: real machine paths, internal project and tool names, and personal identifiers were removed; measured readings and verdicts were preserved unchanged.
+| Host | Path |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| Any host honoring the `SKILL.md` convention | its skills directory |
+
+Notes:
+
+- Each folder is self-contained: 9 of 10 are a single `SKILL.md`; `status-claim-staleness` additionally ships one probe script its body references (`scripts/staleness_probe.sh`, requires `gh` authenticated).
+- **Generalization disclosure** — real machine paths, internal project and tool names, and personal identifiers were removed before publishing; measured readings and verdicts were preserved unchanged. No skill depends on any local infrastructure.
+- The skills are written in Chinese (the language they were battle-tested in); skill names and structure follow the English conventions above.
 
 ## Design principles
 
@@ -31,8 +70,27 @@ Examples in these skills have been generalized: real machine paths, internal pro
 2. **Evidence, not attitude.** Claims carry denominators, provenance, and falsifiability criteria; "it looks right" is never a verdict.
 3. **Fail closed.** An unverifiable claim is reported as unverified; a guard you cannot prove fires is treated as a guard that does not exist.
 
-## License & Attribution
+## The pack audits itself
 
-MIT — see [LICENSE](LICENSE).
+This pack holds itself to its own standard: a skill gets in only with a real incident behind it (not a hypothetical), proposals pass the pack's own decision-hygiene hard rules, and everything clears a sanitization scan before landing. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-`two-axis-review` and `diagnosing-bugs` are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); other sources are noted in [ATTRIBUTION.md](ATTRIBUTION.md).
+## The family
+
+| Repo | Layer |
+|---|---|
+| **[ProofDeck](https://github.com/kumu314/proofdeck)** | Runtime acceptance gates — every task must *prove* done, fail-closed, with a hash-chain evidence trail |
+| **[Agent-Evals](https://github.com/kumu314/Agent-Evals)** | Offline regression evidence — capabilities scored deterministically, zero API |
+| **Fleet-Discipline** (this pack) | The discipline the agents themselves carry |
+
+All three come from the same personal multi-agent fleet and tell one verification story from three layers: the gate at runtime, the regression suite offline, and the skills in the agent's own head.
+
+## Status & roadmap
+
+`v0.1.0` — batch 1: the 10 skills above, in daily production use for months. Open directions for batch 2:
+
+- `advice_lint` — the mechanical linter behind decision-hygiene's 14 hard rules; ships once a known false-positive (N/N-shaped enumerations) is fixed
+- batch-2 skills: agent-exec-discipline, done-ledger, stale-output-layers, grilling, writing-for-agents, python-silent-data-errors, acceptance-probe-fixture-integrity
+
+## Contributing & License
+
+[CONTRIBUTING.md](./CONTRIBUTING.md) — one rule above all: **a skill needs an incident, not an opinion.** MIT — see [LICENSE](./LICENSE); adapted works are credited in [ATTRIBUTION.md](./ATTRIBUTION.md).
