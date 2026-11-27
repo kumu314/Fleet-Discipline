@@ -1,0 +1,5 @@
+# Force LF everywhere: this pack ships POSIX-executable shell (staleness_probe.sh)
+# and CRLF would break it for Linux/macOS users. Normalized per ProofDeck convention.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
