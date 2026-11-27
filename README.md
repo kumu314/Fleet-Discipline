@@ -1,4 +1,4 @@
-# agent-discipline
+# Fleet-Discipline
 
 A pack of agent discipline and verification skills, distilled from months of real multi-agent production use — every rule in here traces back to an incident that actually happened (a false success, a stale claim, a criterion that could never fail, a demo that looked alive).
 
