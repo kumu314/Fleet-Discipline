@@ -81,8 +81,9 @@ This pack holds itself to its own standard: a skill gets in only with a real inc
 | **[ProofDeck](https://github.com/kumu314/proofdeck)** | Runtime acceptance gates — every task must *prove* done, fail-closed, with a hash-chain evidence trail |
 | **[Agent-Evals](https://github.com/kumu314/Agent-Evals)** | Offline regression evidence — capabilities scored deterministically, zero API |
 | **Fleet-Discipline** (this pack) | The discipline the agents themselves carry |
+| **[deid-publish-kit](https://github.com/kumu314/deid-publish-kit)** | The publishing gate — what lets real incident prose leave the building |
 
-All three come from the same personal multi-agent fleet and tell one verification story from three layers: the gate at runtime, the regression suite offline, and the skills in the agent's own head.
+All four come from the same personal multi-agent fleet and tell one verification story from four layers: the gate at runtime, the regression suite offline, the skills in the agent's own head, and the redaction gate at the exit.
 
 ## Status & roadmap
 

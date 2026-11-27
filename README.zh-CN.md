@@ -81,8 +81,9 @@
 | **[ProofDeck](https://github.com/kumu314/proofdeck)** | 运行时验收闸——每张任务必须*证明* done，fail-closed，哈希链留证 |
 | **[Agent-Evals](https://github.com/kumu314/Agent-Evals)** | 离线回归证据——能力用确定性方法打分，零 API |
 | **Fleet-Discipline**（本包） | agent 自己随身携带的纪律 |
+| **[deid-publish-kit](https://github.com/kumu314/deid-publish-kit)** | 发布闸——让真实事故叙事能走出大门的那道关 |
 
-三者出自同一支个人多 agent 舰队，从三层讲同一个验证故事：运行时的闸、离线的回归、agent 脑子里的纪律。
+四者出自同一支个人多 agent 舰队，从四层讲同一个验证故事：运行时的闸、离线的回归、agent 脑子里的纪律、门口的脱敏关。
 
 ## 状态与路线图
 
