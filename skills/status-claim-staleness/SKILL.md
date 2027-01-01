@@ -68,7 +68,7 @@ agent_created: true
 
 ## 脚本
 
-`scripts/staleness_probe.sh <owner/repo> <当时核对的SHA>` —— 判断一条旧结论是否需重核：报告 main 自那时起前进了多少提交、当时那个点是否还在 main 历史里（被强推/rebase 过会更严重）。需要 `gh` 已认证。
+`scripts/staleness_probe.sh <owner/repo> <当时核对的SHA>` —— 判断一条旧结论是否需重核：报告 main 自那时起前进了多少提交、当时那个点是否还在 main 历史里（被强推/rebase 过会更严重）。需要 `gh` 已认证。核对使用同一个 main 快照的提交关系，不以“仓库里能查到提交”代替“属于 main 历史”。退出码：0=快照相同，1=已经变动，2=无法核对。仓库自测：`bash tests/staleness_probe.sh`（模拟 gh，不联网）。
 
 ## 边界：什么时候不需要标
 
