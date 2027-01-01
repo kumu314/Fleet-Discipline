@@ -8,7 +8,7 @@
 #   ② 当时那个点是否还在 main 历史里（不在 = 被强推/rebase 过，更严重）
 #
 # 退出码: 0 = main 未动，结论仍有效
-#         1 = main 已前进，结论需重核
+#         1 = main 已变动或两点分叉，结论需重核
 #         2 = 用法错 / gh 未认证 / 仓库不可达
 #
 # 依赖: gh（已认证）。只用 GitHub API，不依赖本地 git 引用——
@@ -29,8 +29,7 @@ if ! command -v gh >/dev/null 2>&1; then
   exit 2
 fi
 
-CURRENT=$(gh api "repos/$REPO/commits/main" --jq '.sha' 2>/dev/null)
-if [ -z "$CURRENT" ]; then
+if ! CURRENT=$(gh api "repos/$REPO/commits/main" --jq '.sha' 2>/dev/null) || [ -z "$CURRENT" ]; then
   echo "取不到 main head：检查仓库名是否正确、gh 是否已认证" >&2
   exit 2
 fi
@@ -43,26 +42,29 @@ if [ "$RECORDED" = "$CURRENT" ]; then
   exit 0
 fi
 
-# 记录点是否仍可达？不可达 = 被强推/rebase，那比"前进了几步"严重得多
-if gh api "repos/$REPO/commits/$RECORDED" --jq '.sha' >/dev/null 2>&1; then
-  REACHABLE=yes
-else
-  REACHABLE=no
+# A commit can exist in the repository without being an ancestor of main.
+# Compare to the head SHA we already reported (not the moving branch name).
+if ! REL=$(gh api "repos/$REPO/compare/${RECORDED}...${CURRENT}" --jq '[.status, .ahead_by, .behind_by] | @tsv' 2>/dev/null); then
+  echo "无法核对两点的历史关系（记录点或 API 不可用）；请重核。" >&2
+  exit 2
 fi
-
-AHEAD=$(gh api "repos/$REPO/compare/${RECORDED}...main" --jq '.ahead_by' 2>/dev/null)
-# 记录点不存在/不可比时 compare 回的是错误 JSON，.ahead_by 取不到 → 原样吐出会很难看
-case "$AHEAD" in
-  ''|*[!0-9]*) AHEAD="取不到（记录点可能不在 main 历史，或 compare 接口不可用）" ;;
-  *) AHEAD="${AHEAD} 个提交" ;;
+IFS=$'\t' read -r STATUS AHEAD BEHIND <<< "$REL"
+if ! [[ "$AHEAD" =~ ^[0-9]+$ && "$BEHIND" =~ ^[0-9]+$ ]]; then
+  echo "compare 响应不完整；无法核对历史关系。" >&2
+  exit 2
+fi
+case "$STATUS" in
+  identical)
+    echo "结论: main 未动，记录的提交与当前快照相同。"
+    exit 0 ;;
+  ahead)
+    echo "记录点仍在 main 历史中: yes"
+    echo "结论: main 已前进 ${AHEAD} 个提交；基于该快照的状态类结论需重核。" ;;
+  behind|diverged)
+    echo "记录点仍在 main 历史中: no"
+    echo "结论: 记录点不是当前 main 的祖先（${STATUS}），基于该快照的状态类结论需重核。" ;;
+  *)
+    echo "未知的 compare 状态；无法核对历史关系。" >&2
+    exit 2 ;;
 esac
-
-echo "main 自那时起前进: ${AHEAD}"
-echo "记录点仍在 main 历史中: ${REACHABLE}"
-
-if [ "$REACHABLE" = "no" ]; then
-  echo "结论: 记录点已不在 main 历史（可能被强推/rebase）——基于它的任何结论都必须重核。"
-else
-  echo "结论: main 已前进 ${AHEAD}——基于该快照的状态类结论需重核后才能当现状用。"
-fi
 exit 1
